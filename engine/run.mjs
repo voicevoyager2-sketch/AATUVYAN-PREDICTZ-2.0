@@ -29,10 +29,26 @@ export async function settleOnly(log = m => console.log(m)) {
   log(`Results: checked ${r.checked} matches, ${r.stillOpen} slips still open.`);
 }
 
+/** "today", "tomorrow", one date, a list (2026-12-29, 2026-12-30) or a range (2026-12-29 to 2026-12-31). */
+export function parseDates(text, max = 7) {
+  const one = t => { const d = t === 'today' ? today() : t === 'tomorrow' ? addDays(today(), 1) : t; if (!validDate(d)) throw new Error(`"${t}" is not a date. Write dates like 2026-12-29, separated by commas.`); return d; };
+  const out = [];
+  for (const part of (text.trim().toLowerCase() || 'today').replace(/\s+to\s+/g, '..').split(/[\s,;]+/).filter(Boolean)) {
+    const [a, b, extra] = part.split('..');
+    let d = one(a); const end = b === undefined ? d : one(b);
+    if (extra !== undefined || end < d) throw new Error('In a range, put the earlier date first, for example 2026-12-29 to 2026-12-31.');
+    for (; d <= end; d = addDays(d, 1)) { out.push(d); if (out.length > 60) break; }
+  }
+  const dates = [...new Set(out)].sort();
+  if (dates.length > max) throw new Error(`Choose at most ${max} dates in one run, to protect your free allowance.`);
+  return dates;
+}
+
 export async function analyse(date, log = m => console.log(m)) {
   if (!validDate(date)) throw new Error('Use a real date written as YYYY-MM-DD.');
   if (!config.footballKey && !config.free) throw new Error('No football data key found. Add ODDS_API_KEY (free) or API_FOOTBALL_KEY (paid) to the .env file, then start again.');
   const started = new Date();
+  aiUsage.errors.length = 0; aiUsage.tokens = {}; aiUsage.calls = {}; credits.spent = 0; // count each date on its own
   const now = () => Date.now();
 
   log('Checking all 36 competitions');
@@ -179,7 +195,17 @@ export async function analyse(date, log = m => console.log(m)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const arg = process.argv.slice(2).find(a => !a.startsWith('--')) || '';
-  const date = !arg || arg === 'today' ? today() : arg === 'tomorrow' ? addDays(today(), 1) : arg;
-  try { if (process.argv.includes('--settle-only')) await settleOnly(); else await analyse(date); } catch (e) { console.error(`\nStopped: ${e.message}`); process.exitCode = 1; }
+  try {
+    if (process.argv.includes('--settle-only')) await settleOnly();
+    else {
+      const dates = parseDates(process.argv.slice(2).filter(a => !a.startsWith('--')).join(' ')), failed = [];
+      for (const date of dates) {
+        if (dates.length > 1) console.log(`\n===== ${date} (${dates.indexOf(date) + 1} of ${dates.length}) =====`);
+        try { await analyse(date); } catch (e) { failed.push(date); console.error(`Could not analyse ${date}: ${e.message}`); }
+      }
+      // Publish the dates that worked; fail only when none did.
+      if (failed.length === dates.length) throw new Error('no date could be analysed. The reason is shown above.');
+      if (failed.length) console.log(`\nFinished, but these dates failed: ${failed.join(', ')}`);
+    }
+  } catch (e) { console.error(`\nStopped: ${e.message}`); process.exitCode = 1; }
 }
