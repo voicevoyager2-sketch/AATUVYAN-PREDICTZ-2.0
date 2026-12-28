@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Daily football singles, double and ACCA with win chances, fair odds and a full research report.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Matchday Value</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a5b3c'/><path d='M7 24V8l9 10 9-10v16' fill='none' stroke='%23f8ddd4' stroke-width='4'/></svg>">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <h1><a href="#slips">Matchday Value</a></h1>
+  <form id="dateform" class="datebar">
+    <label for="date">Match date, Nepal time</label>
+    <div class="daterow">
+      <button type="button" id="prev" aria-label="Previous day">&lsaquo;</button>
+      <input type="date" id="date" required>
+      <button type="button" id="next" aria-label="Next day">&rsaquo;</button>
+      <button type="button" id="run" class="primary">Analyse this date</button>
+    </div>
+  </form>
+  <nav aria-label="Sections">
+    <a href="#slips">Slips</a><a href="#report">Full report</a><a href="#record">Track record</a><a href="#how">How it works</a>
+  </nav>
+</header>
+<div id="status" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1"></main>
+<footer>
+  <p>Estimates, not guarantees. Every bet can lose, and only stake what you can afford to lose. 18+ and only where betting is legal. If betting stops being fun, <a href="https://www.gamblingtherapy.org" rel="noopener">Gambling Therapy</a> offers free support worldwide.</p>
+</footer>
+<dialog id="tokendlg">
+  <form method="dialog">
+    <h2>Start the analysis on GitHub</h2>
+    <p>Paste a GitHub fine-grained token that has access to this one repository, with <b>Actions: read and write</b> and nothing else. It is kept only until you close this tab.</p>
+    <label for="token">GitHub token</label>
+    <input id="token" type="password" autocomplete="off">
+    <p>No token? <a id="actionslink" target="_blank" rel="noopener">Open the workflow page</a>, press "Run workflow" and enter the date.</p>
+    <div class="dlgrow"><button value="cancel">Cancel</button><button value="ok" class="primary">Analyse this date</button></div>
+  </form>
+</dialog>
+<script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "matchday-value",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Football value finder: fixtures, odds, statistical models and a five-agent AI review",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "analyse": "node --env-file-if-exists=.env engine/run.mjs",
+    "settle": "node --env-file-if-exists=.env engine/run.mjs --settle-only",
+    "check": "node --env-file-if-exists=.env scripts/check-keys.mjs",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test --test-concurrency=1 test/engine.test.mjs test/free.test.mjs"
+  }
+}
