@@ -1,0 +1,54 @@
+name: Analyse matches
+run-name: Analyse ${{ inputs.date || 'today' }}
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Match date in Nepal time (YYYY-MM-DD, today or tomorrow)
+        default: today
+  schedule:
+    - cron: '37 1 * * *' # 07:22 in Nepal, every day
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run the engine
+        env:
+          DATE: ${{ inputs.date }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          AI_MAX_FIXTURES: ${{ vars.AI_MAX_FIXTURES }}
+          MY_BOOKMAKERS: ${{ vars.MY_BOOKMAKERS }}
+        run: node engine/run.mjs "$DATE"
+      - name: Save the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet || { git commit -m "Report update" && git pull --rebase && git push; }
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5
